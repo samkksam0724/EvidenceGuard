@@ -2,6 +2,7 @@ import pandas as pd
 import streamlit as st
 
 from database.database import get_decisions, init_db, save_decision
+from modules.pdf_reader import read_uploaded_pdfs
 from modules.reliability import assess_project
 from modules.reporting import build_report
 from modules.verification import verify_project
@@ -77,8 +78,26 @@ if csv_file and pdf_files:
 
     selected = st.selectbox("Select project to verify", df["project_id"].tolist())
 
+    source = st.radio(
+        "Document values come from",
+        ["Uploaded PDFs (real extraction)", "Sample data (stand-in)"],
+    )
+
     if st.button("Run Verification"):
-        documents = SAMPLE_EXTRACTIONS.get(selected)
+        if source.startswith("Uploaded"):
+            documents = read_uploaded_pdfs(pdf_files)
+            unknown = [
+                d["source_file"] for d in documents if d["document_type"] is None
+            ]
+            if unknown:
+                st.warning(
+                    "Document type not recognised for: " + ", ".join(unknown)
+                    + ". Name files like sanction_order.pdf, "
+                    "expenditure_statement.pdf, bill.pdf or completion_report.pdf."
+                )
+        else:
+            documents = SAMPLE_EXTRACTIONS.get(selected)
+
         if documents is None:
             st.warning(f"No extraction data available yet for {selected}.")
         else:
