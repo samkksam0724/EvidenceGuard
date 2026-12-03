@@ -125,22 +125,27 @@ def normalize_date(value):
 
 def normalize_project_id(value):
     """
-    Standardise project ID casing and surrounding whitespace.
-
-    Does not alter internal characters.
+    Standardise project ID casing and correct common OCR mistakes.
     """
 
     if value is None:
         return None
 
-    project_id = str(value).strip()
+    project_id = str(value).strip().upper()
 
     if not project_id or project_id.lower() in {
         "none", "null", "nan", "n/a", "na", "-"
     }:
         return None
 
-    return project_id.upper()
+    # Correct OCR confusion: O is sometimes read instead of 0.
+    match = re.fullmatch(r"MPL([O0-9]{3})", project_id)
+
+    if match:
+        digits = match.group(1).replace("O", "0")
+        project_id = "MPL" + digits
+
+    return project_id
 
 
 def normalize_text(value, casefold=False):

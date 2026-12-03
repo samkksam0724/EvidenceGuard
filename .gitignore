@@ -3,4 +3,11 @@ __pycache__/
 .venv/
 venv/
 .env
+.pytest_cache/
+# Editor settings
+.vscode/
+
+# Temporary OCR test files
+data/documents/MPL001/bill_scanned_test.pdf
+data/documents/MPL001/bill_scanned_test.png
 evidenceguard.db
