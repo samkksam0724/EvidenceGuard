@@ -1,3 +1,6 @@
+import re
+from collections import Counter
+
 import pandas as pd
 import streamlit as st
 
@@ -46,6 +49,49 @@ def findings_table(report):
             "Evidence": describe_sources(f.get("sources", [])),
         })
     return pd.DataFrame(rows)
+
+
+def _value_key(value):
+    """Compare values by their digits, so 'Rs. 1,150,000' and 1150000 match."""
+    digits = re.sub(r"\D", "", str(value))
+    return digits if digits else str(value).strip().lower()
+
+
+def conflict_view(report):
+    conflicts = [
+        f for f in report["findings"]
+        if f["reliability_status"] == "Conflicting"
+    ]
+    if not conflicts:
+        return
+
+    st.subheader("Conflicting values side by side")
+    for f in conflicts:
+        sources = f.get("sources", [])
+        keys = [_value_key(s.get("value")) for s in sources]
+        counts = Counter(keys)
+        top_key, top_count = counts.most_common(1)[0] if counts else (None, 0)
+        has_majority = top_count > len(sources) / 2
+
+        rows = []
+        for s, key in zip(sources, keys):
+            if has_majority:
+                flag = "✅ agrees with majority" if key == top_key else "⚠️ differs"
+            else:
+                flag = "❓ no majority"
+            rows.append({
+                "Source": s.get("source_file", "unknown"),
+                "Page": s.get("page") if s.get("page") is not None else "-",
+                "Value": str(s.get("value")),
+                "Comparison": flag,
+            })
+
+        with st.expander(
+            f"{f['field']}: difference {f.get('difference', '')}", expanded=True
+        ):
+            st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+            if f.get("suggested_evidence"):
+                st.info(f["suggested_evidence"])
 
 
 st.set_page_config(page_title="EvidenceGuard", layout="wide")
@@ -118,6 +164,8 @@ if report:
         col.metric(status, count)
 
     st.dataframe(findings_table(report), use_container_width=True)
+
+    conflict_view(report)
 
     st.caption(
         "Supported means no inconsistency was detected in the available "
