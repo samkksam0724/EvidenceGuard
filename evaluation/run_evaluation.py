@@ -6,6 +6,9 @@ import pandas as pd
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR))
 
+# Importing pdf_reader sets up the Tesseract path, which scanned or
+# damaged PDFs need. Digital PDFs work without it.
+import modules.pdf_reader  # noqa: F401
 from modules.extraction import process_document
 from modules.reliability import (
     STATUS_CONFLICTING,

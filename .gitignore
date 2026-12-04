@@ -11,3 +11,4 @@ venv/
 data/documents/MPL001/bill_scanned_test.pdf
 data/documents/MPL001/bill_scanned_test.png
 evidenceguard.db
+data/synthetic_eval_degraded/

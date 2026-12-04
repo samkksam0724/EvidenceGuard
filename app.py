@@ -36,6 +36,10 @@ def describe_sources(sources):
     return " | ".join(parts)
 
 
+def describe_references(references):
+    return "; ".join(r["reference"] for r in references)
+
+
 def findings_table(report):
     rows = []
     for f in report["findings"]:
@@ -46,6 +50,9 @@ def findings_table(report):
             "Explanation": f["explanation"],
             "Difference": f.get("difference", ""),
             "Suggested evidence": f.get("suggested_evidence", ""),
+            "Guideline reference": describe_references(
+                f.get("guideline_references", [])
+            ),
             "Evidence": describe_sources(f.get("sources", [])),
         })
     return pd.DataFrame(rows)
@@ -92,6 +99,12 @@ def conflict_view(report):
             st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
             if f.get("suggested_evidence"):
                 st.info(f["suggested_evidence"])
+
+            references = f.get("guideline_references", [])
+            if references:
+                st.markdown("**Related guideline provisions**")
+                for r in references:
+                    st.caption(f"{r['reference']}: {r['summary']}")
 
 
 st.set_page_config(page_title="EvidenceGuard", layout="wide")

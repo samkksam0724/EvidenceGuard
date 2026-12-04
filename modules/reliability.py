@@ -1,3 +1,5 @@
+from modules.guidelines import get_references
+
 STATUS_SUPPORTED = "Supported"
 STATUS_CONFLICTING = "Conflicting"
 STATUS_INSUFFICIENT = "Insufficient Evidence"
@@ -166,6 +168,9 @@ def assess_project(verification_result):
         status = assess_finding(finding)
         item["reliability_status"] = status
         item["suggested_evidence"] = suggest_evidence(finding, status)
+        item["guideline_references"] = (
+            [] if status == STATUS_SUPPORTED else get_references(finding)
+        )
         item["unreliable_sources"] = _unreliable_files(finding.get("sources", []))
         assessed.append(item)
 
