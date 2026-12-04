@@ -1,0 +1,21 @@
+project_id,error_type,field,document,expected_status
+SYN001,missing_bill,expenditure_amount,bill.pdf,Insufficient Evidence
+SYN002,clean,none,none,Supported
+SYN003,project_id,project_id,bill.pdf,Conflicting
+SYN004,clean,none,none,Supported
+SYN005,bill_amount,expenditure_amount,bill.pdf,Conflicting
+SYN006,sanction_amount,sanctioned_amount,sanction_order.pdf,Conflicting
+SYN007,completion_date,completion_date,completion_report.pdf,Conflicting
+SYN008,missing_bill,expenditure_amount,bill.pdf,Insufficient Evidence
+SYN009,clean,none,none,Supported
+SYN010,completion_amount,expenditure_amount,completion_report.pdf,Conflicting
+SYN011,location,location,completion_report.pdf,Conflicting
+SYN012,statement_amount,expenditure_amount,expenditure_statement.pdf,Conflicting
+SYN013,clean,none,none,Supported
+SYN014,statement_amount,expenditure_amount,expenditure_statement.pdf,Conflicting
+SYN015,clean,none,none,Supported
+SYN016,completion_date,completion_date,completion_report.pdf,Conflicting
+SYN017,clean,none,none,Supported
+SYN018,bill_amount,expenditure_amount,bill.pdf,Conflicting
+SYN019,clean,none,none,Supported
+SYN020,clean,none,none,Supported
