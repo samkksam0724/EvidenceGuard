@@ -1,0 +1,21 @@
+project_id,error_type,expected_status,predicted_status,expected_field,conflict_fields,correct
+SYN001,missing_bill,Insufficient Evidence,Insufficient Evidence,expenditure_amount,,True
+SYN002,clean,Supported,Supported,none,,True
+SYN003,project_id,Conflicting,Conflicting,project_id,project_id,True
+SYN004,clean,Supported,Supported,none,,True
+SYN005,bill_amount,Conflicting,Conflicting,expenditure_amount,expenditure_amount,True
+SYN006,sanction_amount,Conflicting,Conflicting,sanctioned_amount,sanctioned_amount,True
+SYN007,completion_date,Conflicting,Conflicting,completion_date,completion_date,True
+SYN008,missing_bill,Insufficient Evidence,Insufficient Evidence,expenditure_amount,,True
+SYN009,clean,Supported,Supported,none,,True
+SYN010,completion_amount,Conflicting,Conflicting,expenditure_amount,expenditure_amount,True
+SYN011,location,Conflicting,Conflicting,location,location,True
+SYN012,statement_amount,Conflicting,Conflicting,expenditure_amount,expenditure_amount,True
+SYN013,clean,Supported,Supported,none,,True
+SYN014,statement_amount,Conflicting,Conflicting,expenditure_amount,expenditure_amount,True
+SYN015,clean,Supported,Supported,none,,True
+SYN016,completion_date,Conflicting,Conflicting,completion_date,completion_date,True
+SYN017,clean,Supported,Supported,none,,True
+SYN018,bill_amount,Conflicting,Conflicting,expenditure_amount,expenditure_amount,True
+SYN019,clean,Supported,Supported,none,,True
+SYN020,clean,Supported,Supported,none,,True
