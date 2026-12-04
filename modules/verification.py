@@ -281,6 +281,62 @@ def verify_project(project_record, extracted_documents):
         ))
 
     # -------------------------------------------------
+    # 2b. Check location against the CSV.
+    # -------------------------------------------------
+
+    csv_location = normalize_text(
+        project_record.get("location"), casefold=True
+    )
+
+    if csv_location:
+        for document in extracted_documents:
+            item = extract_fields(document).get("location")
+
+            if not item:
+                continue
+
+            source_file = document.get("source_file", "Unknown document")
+            raw_value = item.get("raw_value")
+            doc_location = normalize_text(raw_value, casefold=True)
+
+            if doc_location is None:
+                continue
+
+            matches = doc_location == csv_location
+
+            findings.append(create_finding(
+                "location",
+                [
+                    make_source(csv_source, project_record.get("location"),
+                                csv_location),
+                    make_source(source_file, raw_value, doc_location,
+                                item.get("page"), item.get("confidence")),
+                ],
+                "location_consistency",
+                "pass" if matches else "conflict",
+                "Locations match." if matches
+                else "Location differs from the CSV reference.",
+            ))
+
+    # -------------------------------------------------
+    # 2c. Check that every required document was supplied.
+    # -------------------------------------------------
+
+    present_types = {
+        document.get("document_type") for document in extracted_documents
+    }
+
+    for document_type in REQUIRED_FIELDS:
+        if document_type not in present_types:
+            findings.append(create_finding(
+                f"{document_type}_document",
+                [make_source(f"{document_type}.pdf", None)],
+                "missing_field",
+                "unable",
+                f"No {document_type.replace('_', ' ')} was supplied.",
+            ))
+
+    # -------------------------------------------------
     # 3. Check date validity and logical date order.
     # -------------------------------------------------
 
