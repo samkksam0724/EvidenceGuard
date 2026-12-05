@@ -2,6 +2,7 @@ import pandas as pd
 import streamlit as st
 
 import ui
+from modules.letter import build_evidence_letter
 
 ui.setup()
 
@@ -70,6 +71,19 @@ st.caption(
     "Supported means no inconsistency was detected in the available "
     "checks. It does not prove the project is genuine."
 )
+
+st.subheader("Evidence request letter")
+addressee = st.text_input("Addressed to", value="The Implementing Agency")
+letter_bytes = build_evidence_letter(report, addressee)
+if letter_bytes is None:
+    st.info("All findings are supported. No evidence request letter is needed.")
+else:
+    st.download_button(
+        "Download evidence request letter (PDF)",
+        data=letter_bytes,
+        file_name=f"EvidenceGuard_{report['project_id']}_evidence_letter.pdf",
+        mime="application/pdf",
+    )
 
 if st.button("Next: Reviewer decision →", type="primary"):
     st.switch_page("pages/2_Decision.py")
