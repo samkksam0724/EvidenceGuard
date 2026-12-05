@@ -30,9 +30,13 @@ CSS = """
 .banner p { color: #dbeafe; margin: 4px 0 0 0; }
 
 [data-testid="stMetric"] {
-    background: #f8fafc; border-radius: 12px; padding: 14px;
-    border-top: 4px solid #2563eb; box-shadow: 0 1px 4px rgba(0,0,0,.10);
+    background: #ffffff; border-radius: 12px; padding: 14px;
+    border-top: 6px solid #94a3b8; box-shadow: 0 2px 8px rgba(15,23,42,.10);
 }
+[data-testid="stColumn"]:nth-child(1) [data-testid="stMetric"] { border-top-color: #ef4444; }
+[data-testid="stColumn"]:nth-child(2) [data-testid="stMetric"] { border-top-color: #64748b; }
+[data-testid="stColumn"]:nth-child(3) [data-testid="stMetric"] { border-top-color: #eab308; }
+[data-testid="stColumn"]:nth-child(4) [data-testid="stMetric"] { border-top-color: #22c55e; }
 [data-testid="stMetricValue"], [data-testid="stMetricLabel"],
 [data-testid="stMetricLabel"] * { color: #0f172a; }
 
