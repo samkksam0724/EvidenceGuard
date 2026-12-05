@@ -8,9 +8,17 @@ ui.setup()
 init_db()
 
 st.header("Decision log")
+st.caption("Every reviewer decision saved so far.")
 
 saved = get_decisions()
+
 if saved:
-    st.dataframe(pd.DataFrame(saved), use_container_width=True)
+    log = pd.DataFrame(saved)
+
+    with st.container(border=True):
+        st.metric("Decisions saved", len(log))
+
+    with st.container(border=True):
+        st.dataframe(log, use_container_width=True, hide_index=True)
 else:
     st.info("No decisions saved yet.")

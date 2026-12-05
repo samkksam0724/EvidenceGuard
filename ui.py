@@ -19,8 +19,7 @@ DECISIONS = [
 
 CSS = """
 <style>
-[data-testid="stSidebar"], [data-testid="stSidebarNav"],
-[data-testid="collapsedControl"] { display: none; }
+[data-testid="stSidebarNav"] { display: none; }
 
 .banner {
     background: linear-gradient(90deg, #1e3a8a, #2563eb);
@@ -30,21 +29,60 @@ CSS = """
 .banner p { color: #dbeafe; margin: 4px 0 0 0; }
 
 [data-testid="stMetric"] {
-    background: #f8fafc; border-radius: 12px; padding: 14px;
-    border-top: 4px solid #2563eb; box-shadow: 0 1px 4px rgba(0,0,0,.10);
+    background: #ffffff; border-radius: 12px; padding: 14px;
+    border-top: 6px solid #94a3b8; box-shadow: 0 2px 8px rgba(15,23,42,.10);
 }
+[data-testid="stColumn"]:nth-child(1) [data-testid="stMetric"] { border-top-color: #ef4444; }
+[data-testid="stColumn"]:nth-child(2) [data-testid="stMetric"] { border-top-color: #64748b; }
+[data-testid="stColumn"]:nth-child(3) [data-testid="stMetric"] { border-top-color: #eab308; }
+[data-testid="stColumn"]:nth-child(4) [data-testid="stMetric"] { border-top-color: #22c55e; }
 [data-testid="stMetricValue"], [data-testid="stMetricLabel"],
 [data-testid="stMetricLabel"] * { color: #0f172a; }
 
 button[kind="primary"] { background-color: #2563eb; border-color: #2563eb; }
+
+.side-title { font-size: 20px; font-weight: 700; color: #1e3a8a; margin: 4px 0 2px 0; }
+.side-sub { font-size: 12px; color: #64748b; margin-bottom: 14px; }
+.side-box { background: #f1f5f9; border-radius: 10px; padding: 12px 14px; margin-top: 8px; }
+.side-box small { color: #64748b; }
+.side-box b { color: #0f172a; font-size: 16px; }
 </style>
 """
 
 
 def setup():
     """Call this first on every page."""
-    st.set_page_config(page_title="EvidenceGuard", page_icon="🛡️", layout="wide")
+    st.set_page_config(
+        page_title="EvidenceGuard",
+        page_icon="🛡️",
+        layout="wide",
+        initial_sidebar_state="expanded",
+    )
     st.markdown(CSS, unsafe_allow_html=True)
+
+    with st.sidebar:
+        st.markdown('<div class="side-title">🛡️ EvidenceGuard</div>', unsafe_allow_html=True)
+        st.markdown('<div class="side-sub">MPLADS Document Verification</div>', unsafe_allow_html=True)
+
+        st.page_link("app.py", label="Home", icon="🏠")
+        st.page_link("pages/0_Upload.py", label="Upload", icon="📤")
+        st.page_link("pages/1_Results.py", label="Results", icon="📊")
+        st.page_link("pages/2_Decision.py", label="Decision", icon="✅")
+        st.page_link("pages/3_Log.py", label="Decision log", icon="🗂️")
+
+        report = st.session_state.get("report")
+        st.divider()
+        if report:
+            st.markdown(
+                f"""<div class="side-box"><small>Current project</small><br>
+                <b>{report['project_id']}</b><br><br>
+                <small>Overall status</small><br>
+                <b>{STATUS_ICONS[report['overall_status']]}</b></div>""",
+                unsafe_allow_html=True,
+            )
+        else:
+            st.caption("No project verified yet.")
+
     st.markdown(
         """
         <div class="banner">
@@ -54,12 +92,6 @@ def setup():
         """,
         unsafe_allow_html=True,
     )
-    cols = st.columns(4)
-    cols[0].page_link("app.py", label="📤 Upload")
-    cols[1].page_link("pages/1_Results.py", label="📊 Results")
-    cols[2].page_link("pages/2_Decision.py", label="✅ Decision")
-    cols[3].page_link("pages/3_Log.py", label="🗂️ Decision log")
-    st.divider()
 
 
 def describe_sources(sources):
