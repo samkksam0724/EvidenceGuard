@@ -26,11 +26,41 @@ cols = st.columns(4)
 for col, (status, count) in zip(cols, report["status_counts"].items()):
     col.metric(status, count)
 
-chart_data = pd.DataFrame(
-    {"Findings": list(report["status_counts"].values())},
-    index=list(report["status_counts"].keys()),
+STATUS_COLOURS = {
+    "Conflicting": "#ef4444",
+    "Unreadable": "#64748b",
+    "Insufficient Evidence": "#eab308",
+    "Supported": "#22c55e",
+}
+chart_data = pd.DataFrame({
+    "Status": list(report["status_counts"].keys()),
+    "Findings": list(report["status_counts"].values()),
+})
+st.vega_lite_chart(
+    chart_data,
+    {
+        "mark": {"type": "bar", "cornerRadiusTopLeft": 4, "cornerRadiusTopRight": 4},
+        "encoding": {
+            "x": {
+                "field": "Status", "type": "nominal", "sort": None,
+                "axis": {"labelAngle": 0, "title": None},
+            },
+            "y": {
+                "field": "Findings", "type": "quantitative",
+                "axis": {"tickMinStep": 1},
+            },
+            "color": {
+                "field": "Status", "type": "nominal", "legend": None,
+                "scale": {
+                    "domain": list(STATUS_COLOURS.keys()),
+                    "range": list(STATUS_COLOURS.values()),
+                },
+            },
+        },
+        "height": 260,
+    },
+    use_container_width=True,
 )
-st.bar_chart(chart_data)
 
 st.dataframe(ui.findings_table(report), use_container_width=True)
 
