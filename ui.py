@@ -69,6 +69,7 @@ def setup():
         st.page_link("pages/1_Results.py", label="Results", icon="📊")
         st.page_link("pages/2_Decision.py", label="Decision", icon="✅")
         st.page_link("pages/3_Log.py", label="Decision log", icon="🗂️")
+        st.page_link("pages/4_Batch.py", label="Batch", icon="📦")
 
         report = st.session_state.get("report")
         st.divider()
