@@ -1,0 +1,7 @@
+project_id,work_name,location,sanctioned_amount,expenditure_amount,sanction_date,completion_date,implementing_agency
+DUP001,Rural Road Resurfacing,Mysuru,1200000,1150000,2026-01-10,2026-05-20,ABC Construction
+DUP002,Bus Shelter Construction,Udupi,950000,900000,2026-02-05,2026-06-15,XYZ Electricals
+DUP003,Drinking Water Pipeline,Belagavi,800000,750000,2026-02-15,2026-06-30,Sri Infra Works
+DUP004,Health Sub-Centre Renovation,Hassan,850000,750000,2026-02-20,2026-07-05,Sri Infra Works
+DUP005,Development of Public Park,Bengaluru,800000,750000,2026-03-01,2026-08-01,Lakshmi Builders
+DUP006,Installation of Street Lights,Tumakuru,600000,550000,2026-03-15,2026-07-25,Green Spaces Ltd

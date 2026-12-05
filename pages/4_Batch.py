@@ -7,6 +7,7 @@ import streamlit as st
 # Importing pdf_reader configures Tesseract for scanned/damaged PDFs.
 import modules.pdf_reader  # noqa: F401
 import ui
+from modules.duplicates import extract_bill_records, find_duplicate_bills
 from modules.extraction import process_document
 from modules.reliability import (
     STATUS_CONFLICTING,
@@ -82,7 +83,7 @@ def _load_project_documents(project_dir):
     return documents, len(pdf_paths), True
 
 
-def _run_batch(records_df):
+def _run_batch(records_df, bill_records=None):
     """Run verification and reliability assessment across every project row."""
     total = len(records_df)
     progress_bar = st.progress(0)
@@ -97,6 +98,8 @@ def _run_batch(records_df):
         documents, pdf_count, folder_exists = _load_project_documents(
             DOCS_DIR / project_id
         )
+        if bill_records is not None:
+            bill_records.extend(extract_bill_records(project_id, documents))
         verification = verify_project(record, documents)
         report = assess_project(verification)
 
@@ -179,7 +182,11 @@ st.info(
 
 if st.button("Run batch verification", type="primary"):
     try:
-        st.session_state["batch_results"] = _run_batch(records_df)
+        bill_records = []
+        st.session_state["batch_results"] = _run_batch(
+            records_df, bill_records=bill_records
+        )
+        st.session_state["batch_duplicates"] = find_duplicate_bills(bill_records)
     except RuntimeError as error:
         st.error(str(error))
 
@@ -241,3 +248,21 @@ if batch_df is not None and not batch_df.empty:
         file_name="batch_verification_results.csv",
         mime="text/csv",
     )
+
+    st.subheader("Possible duplicate bills")
+    duplicates = st.session_state.get("batch_duplicates", [])
+    if duplicates:
+        st.warning(
+            "Possible duplicate bills detected across projects "
+            "(possible duplicate, needs review)."
+        )
+        dup_df = pd.DataFrame(duplicates).rename(
+            columns={
+                "project_a": "Project A",
+                "project_b": "Project B",
+                "reason": "Reason",
+            }
+        )
+        st.dataframe(dup_df, use_container_width=True, hide_index=True)
+    else:
+        st.success("No possible duplicate bills found across projects.")
