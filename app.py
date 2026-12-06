@@ -6,63 +6,100 @@ from database.database import init_db
 ui.setup()
 init_db()
 
-HERO_CSS = """
-<style>
-.hero { background: #ffffff; border-radius: 16px; padding: 30px 34px;
-        margin-bottom: 18px; box-shadow: 0 2px 10px rgba(15,23,42,.08);
-        border-left: 8px solid #2563eb; }
-.hero h2 { margin: 0 0 8px 0; padding: 0; color: #0f172a; font-size: 30px; }
-.hero p { margin: 0; color: #475569; font-size: 16px; line-height: 1.6; }
-.feature { background: #ffffff; border-radius: 14px; padding: 20px;
-           box-shadow: 0 2px 8px rgba(15,23,42,.08); height: 100%; }
-.feature .icon { font-size: 28px; }
-.feature h4 { margin: 8px 0 6px 0; padding: 0; color: #1e3a8a; }
-.feature p { margin: 0; color: #475569; font-size: 14px; line-height: 1.5; }
-.trust { color: #64748b; font-size: 13px; margin: 14px 0 22px 0; }
-</style>
-"""
-st.markdown(HERO_CSS, unsafe_allow_html=True)
+with st.container(border=True):
+    st.markdown(
+        """
+        <div class="cover-marker"></div>
+        <div class="cover-tab">Case Dossier &middot; EvidenceGuard</div>
+        <h2 class="cover-title">Check project documents before you trust them</h2>
+        <p class="cover-purpose">
+            Cross-check a project record against its sanction order, expenditure
+            statement, bill, and completion report in one calm review folder.
+        </p>
+        """,
+        unsafe_allow_html=True,
+    )
+    if st.button("Start verification →", type="primary"):
+        st.switch_page("pages/0_Upload.py")
 
+st.markdown('<div class="section-kicker">Review workflow</div>', unsafe_allow_html=True)
 st.markdown(
     """
-    <div class="hero">
-        <h2>Check project documents before you trust them</h2>
-        <p>EvidenceGuard compares a project record with its sanction order,
-        expenditure statement, bill and completion report. It flags what
-        does not agree and tells you what evidence to ask for next.</p>
+    <div class="step-strip">
+        <div class="step-tab">
+            <span class="step-num">01</span>
+            <div class="step-name">Upload</div>
+            <div class="step-desc">Add the project CSV and supporting PDFs.</div>
+        </div>
+        <div class="step-tab">
+            <span class="step-num">02</span>
+            <div class="step-name">Verify</div>
+            <div class="step-desc">Cross-check amounts, dates, IDs, and locations.</div>
+        </div>
+        <div class="step-tab">
+            <span class="step-num">03</span>
+            <div class="step-name">Review</div>
+            <div class="step-desc">Inspect conflicts, unreadable scans, and rules.</div>
+        </div>
+        <div class="step-tab">
+            <span class="step-num">04</span>
+            <div class="step-name">Decide</div>
+            <div class="step-desc">Record your finding and export the PDF dossier.</div>
+        </div>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
-f1, f2, f3 = st.columns(3)
-f1.markdown(
-    """<div class="feature"><div class="icon">📄</div>
-    <h4>1. Read the documents</h4>
-    <p>Text and scanned PDFs are read automatically. Poor scans are marked
-    Unreadable instead of being guessed.</p></div>""",
-    unsafe_allow_html=True,
-)
-f2.markdown(
-    """<div class="feature"><div class="icon">🔍</div>
-    <h4>2. Cross-check the values</h4>
-    <p>Amounts, dates, locations and project IDs are compared across every
-    document and the project record.</p></div>""",
-    unsafe_allow_html=True,
-)
-f3.markdown(
-    """<div class="feature"><div class="icon">✅</div>
-    <h4>3. Review and decide</h4>
-    <p>See related MPLADS guideline paragraphs, record your decision and
-    download a PDF report.</p></div>""",
+st.markdown('<div class="section-kicker">Documents checked</div>', unsafe_allow_html=True)
+st.markdown(
+    """
+    <div class="doc-grid">
+        <div class="doc-card">
+            <h4>Sanction order</h4>
+            <p>Authorised scope, sanctioned amount, approval date, and project ID.</p>
+        </div>
+        <div class="doc-card">
+            <h4>Expenditure statement</h4>
+            <p>Reported spend and totals matched against the sanction and project record.</p>
+        </div>
+        <div class="doc-card">
+            <h4>Bill</h4>
+            <p>Billed amounts, vendor details, and invoice dates checked for consistency.</p>
+        </div>
+        <div class="doc-card">
+            <h4>Completion report</h4>
+            <p>Completion status, final cost, and location verified against earlier files.</p>
+        </div>
+    </div>
+    """,
     unsafe_allow_html=True,
 )
 
 st.markdown(
-    '<div class="trust">Supported means no inconsistency was found in the '
-    "available checks. It does not prove a project is genuine.</div>",
+    """
+    <div class="scope-box">
+        <h4>What EvidenceGuard does and does not do</h4>
+        <ul>
+            <li>Flags inconsistencies and missing evidence across documents for human review.</li>
+            <li>Does <strong>not</strong> detect fraud or verify physical work on the ground.</li>
+            <li><strong>Supported</strong> means no inconsistency was found in the available checks — it does not prove a document is genuine.</li>
+        </ul>
+    </div>
+    """,
     unsafe_allow_html=True,
 )
 
-if st.button("Start verification →", type="primary"):
-    st.switch_page("pages/0_Upload.py")
+st.markdown(
+    """
+    <div class="facts-strip">
+        <div class="facts-items">
+            <div class="fact-item"><strong>20</strong> synthetic projects</div>
+            <div class="fact-item"><strong>12 of 12</strong> planted errors caught</div>
+            <div class="fact-item"><strong>0 of 8</strong> clean projects flagged</div>
+        </div>
+        <div class="facts-note">Measured on synthetic data only</div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)

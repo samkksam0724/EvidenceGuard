@@ -13,7 +13,11 @@ if not report:
     st.info("No results yet. Go to the Upload page and click Run Verification.")
     st.stop()
 
-st.header("Reviewer decision")
+ui.page_header(
+    "Reviewer decision",
+    f"Record your decision and download the PDF report for {report['project_id']}.",
+    "DECISION",
+)
 
 # Summary of the project being reviewed
 with st.container(border=True):

@@ -133,10 +133,11 @@ def _run_batch(records_df, bill_records=None):
 
 ui.setup()
 
-st.header("Batch verification")
-st.caption(
+ui.page_header(
+    "Batch review",
     "Verify every project in data/synthetic_eval/project_records.csv using "
-    "its PDF folder under data/synthetic_eval/documents/."
+    "its PDF folder under data/synthetic_eval/documents/.",
+    "BATCH",
 )
 
 if not DATA_DIR.is_dir():

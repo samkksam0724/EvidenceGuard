@@ -7,8 +7,11 @@ from database.database import get_decisions, init_db
 ui.setup()
 init_db()
 
-st.header("Decision log")
-st.caption("Every reviewer decision saved so far.")
+ui.page_header(
+    "Decision register",
+    "Every reviewer decision saved so far.",
+    "REGISTER",
+)
 
 saved = get_decisions()
 

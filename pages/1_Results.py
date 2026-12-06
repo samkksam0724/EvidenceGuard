@@ -20,8 +20,12 @@ if unrecognised:
         "bill.pdf or completion_report.pdf."
     )
 
-st.header(f"Results for {report['project_id']}")
-st.markdown(f"### Overall: {ui.STATUS_ICONS[report['overall_status']]}")
+ui.page_header(
+    "Verification record",
+    f"Project ID: {report['project_id']}",
+    "CASE FILE",
+    status=report["overall_status"],
+)
 
 cols = st.columns(4)
 for col, (status, count) in zip(cols, report["status_counts"].items()):
