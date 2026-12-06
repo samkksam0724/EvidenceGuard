@@ -1,5 +1,6 @@
 import pandas as pd
 import streamlit as st
+from pathlib import Path
 
 import ui
 from database.database import get_decisions, init_db
@@ -97,6 +98,97 @@ with st.container(border=True, key="cover_card"):
             use_container_width=True,
         ):
             st.switch_page("pages/4_Batch.py")
+
+
+# Rajya Sabha MP allocation verification
+st.markdown("## Rajya Sabha MPLADS Overview")
+
+from modules.rajya_sabha_verification import verify_mp_allocations
+from modules.reliability import assess_project
+
+mp_file = Path(__file__).parent / "data" / "raw" / "rajya_sabha_allocated_limits.csv"
+
+if mp_file.exists():
+    mp_df = pd.read_csv(mp_file)
+
+    # Separate MP records from the Grand Total row.
+    serial_numbers = pd.to_numeric(mp_df["Sr. No."], errors="coerce")
+    mp_records = mp_df[serial_numbers.notna()].copy()
+
+    # Run allocation verification and reliability assessment.
+    verification_result = verify_mp_allocations(mp_df)
+    assessed_result = assess_project(verification_result)
+
+    # Display dataset metrics.
+    calculated_total = verification_result["calculated_total"]
+    total_crore = float(calculated_total) / 10000000
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric("MP Records", verification_result["record_count"])
+    col2.metric("Total Allocated", f"₹{total_crore:,.2f} Cr")
+    col3.metric("Missing Amounts", verification_result["missing_amounts"])
+
+    # Overall reliability status.
+    st.markdown("### Allocation Data Reliability")
+
+    st.write(
+        f"**Overall Status: {assessed_result['overall_status']}**"
+    )
+
+    status_cols = st.columns(4)
+    status_names = [
+        "Supported",
+        "Conflicting",
+        "Insufficient Evidence",
+        "Unreadable"
+    ]
+
+    for index, status in enumerate(status_names):
+        status_cols[index].metric(
+            status,
+            assessed_result["status_counts"][status]
+        )
+
+    # Display individual verification findings.
+    st.markdown("### Verification Findings")
+
+    findings_df = pd.DataFrame([
+        {
+            "Field": finding["field"],
+            "Check": finding["check_type"],
+            "Status": finding["reliability_status"],
+            "Explanation": finding["explanation"],
+            "Suggested Evidence": finding["suggested_evidence"]
+        }
+        for finding in assessed_result["findings"]
+    ])
+
+    st.dataframe(
+        findings_df,
+        use_container_width=True,
+        hide_index=True
+    )
+
+    # Display original MP records.
+    with st.expander("View Rajya Sabha MP allocation records"):
+        st.caption(f"{len(mp_records)} MP records loaded")
+
+        display_df = mp_records.rename(columns={
+            "Sr. No.": "Serial No.",
+            "Hon'ble Members of Parliaments": "MP Name",
+            "Allocated AMOUNT ( ₹ )": "Allocated Amount (₹)"
+        })
+
+        st.dataframe(
+            display_df,
+            use_container_width=True,
+            hide_index=True
+        )
+
+else:
+    st.warning("Rajya Sabha allocation CSV was not found.")
+
 
 st.markdown('<div class="section-kicker">Audit overview</div>', unsafe_allow_html=True)
 st.markdown(
