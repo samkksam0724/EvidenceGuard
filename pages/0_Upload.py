@@ -83,10 +83,11 @@ def _find_project_id_mismatches(documents, selected_project_id):
 ui.setup()
 init_db()
 
-st.header("Start a verification")
-st.caption(
+ui.page_header(
+    "Case intake",
     "Step 1: upload the project CSV. Step 2: upload the supporting PDFs. "
-    "Step 3: choose the project and run the verification."
+    "Step 3: choose the project and run the verification.",
+    "INTAKE",
 )
 
 left, right = st.columns(2)
