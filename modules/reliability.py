@@ -32,6 +32,16 @@ CONFLICT_REQUESTS = {
     ),
     "bill_date": "Request the original bill to confirm the bill date",
     "project_id": "Request the original documents and confirm the correct project ID",
+    "overspend": (
+        "Request the sanction order, any revised sanction and the "
+        "expenditure statement, and ask the implementing agency to "
+        "justify spending above the sanctioned amount"
+    ),
+    "late_bill": (
+        "Request the original bill and the completion report, and ask "
+        "the implementing agency to explain why the bill is dated after "
+        "completion"
+    ),
 }
 
 

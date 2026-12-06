@@ -588,7 +588,8 @@ def verify_project(project_record, extracted_documents):
                 "The same bill number appears more than once "
                 "in the supplied documents.",
             ))
-
+    from modules.redflags import check_red_flags
+    findings.extend(check_red_flags(project_record, extracted_documents))
     return {
         "project_id": project_id,
         "findings": findings,
