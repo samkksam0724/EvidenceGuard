@@ -206,37 +206,59 @@ if batch_df is not None and not batch_df.empty:
         }
     )
 
-    st.subheader("Projects by overall status")
-    st.vega_lite_chart(
-        chart_data,
-        {
-            "mark": {"type": "bar", "cornerRadiusTopLeft": 4, "cornerRadiusTopRight": 4},
-            "encoding": {
-                "x": {
-                    "field": "Status",
-                    "type": "nominal",
-                    "sort": None,
-                    "axis": {"labelAngle": 0, "title": None},
+    with st.container(border=True):
+        st.subheader("Projects by overall status")
+        st.vega_lite_chart(
+            chart_data,
+            {
+                "background": "transparent",
+                "mark": {
+                    "type": "bar",
+                    "cornerRadiusTopLeft": 6,
+                    "cornerRadiusTopRight": 6,
+                    "width": {"band": 0.48},
                 },
-                "y": {
-                    "field": "Projects",
-                    "type": "quantitative",
-                    "axis": {"tickMinStep": 1},
+                "encoding": {
+                    "x": {
+                        "field": "Status",
+                        "type": "nominal",
+                        "sort": None,
+                        "axis": {"labelAngle": 0, "title": None, "labelPadding": 8},
+                    },
+                    "y": {
+                        "field": "Projects",
+                        "type": "quantitative",
+                        "axis": {"tickMinStep": 1, "gridDash": [3, 3]},
+                    },
+                    "color": {
+                        "field": "Status",
+                        "type": "nominal",
+                        "legend": None,
+                        "scale": {
+                            "domain": list(STATUS_COLOURS.keys()),
+                            "range": list(STATUS_COLOURS.values()),
+                        },
+                    },
+                    "tooltip": [
+                        {"field": "Status", "type": "nominal"},
+                        {"field": "Projects", "type": "quantitative"},
+                    ],
                 },
-                "color": {
-                    "field": "Status",
-                    "type": "nominal",
-                    "legend": None,
-                    "scale": {
-                        "domain": list(STATUS_COLOURS.keys()),
-                        "range": list(STATUS_COLOURS.values()),
+                "config": {
+                    "view": {"stroke": "transparent"},
+                    "axis": {
+                        "labelColor": "#44403c",
+                        "titleColor": "#57534e",
+                        "labelFontSize": 12,
+                        "gridColor": "#efede8",
+                        "domainColor": "#d6d0c4",
+                        "tickColor": "#d6d0c4",
                     },
                 },
+                "height": 260,
             },
-            "height": 260,
-        },
-        use_container_width=True,
-    )
+            use_container_width=True,
+        )
 
     display_df = batch_df.drop(columns=["_raw_status"])
     st.subheader("Batch results (sorted by risk score)")
