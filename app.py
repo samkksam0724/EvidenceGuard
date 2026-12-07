@@ -47,8 +47,8 @@ if not show_home:
 
     st.stop()
 
-<<<<<<< HEAD
-=======
+
+
 
 # --------------------------------------------------
 # AUDIT METRICS
@@ -107,7 +107,7 @@ metrics = _collect_audit_metrics(get_decisions())
 # DASHBOARD HEADER
 # --------------------------------------------------
 
->>>>>>> 27f6a78 (Refine dashboard and batch verification workflow)
+
 with st.container(border=True, key="cover_card"):
     st.markdown(
         """
@@ -285,9 +285,9 @@ else:
         )
 
 
-<<<<<<< HEAD
-st.markdown('<div class="section-kicker">Review workflow</div>', unsafe_allow_html=True)
-=======
+
+
+
 # --------------------------------------------------
 # AUDIT OVERVIEW
 # --------------------------------------------------
@@ -350,12 +350,9 @@ st.markdown(
 # REVIEW WORKFLOW
 # --------------------------------------------------
 
-st.markdown(
-    '<div class="section-kicker">Review workflow</div>',
-    unsafe_allow_html=True,
-)
 
->>>>>>> 27f6a78 (Refine dashboard and batch verification workflow)
+
+
 st.markdown(
     """
     <div class="step-strip">
