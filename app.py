@@ -1,16 +1,23 @@
+
 import pandas as pd
 import streamlit as st
-from pathlib import Path
 
 import ui
-from database.database import init_db
-
+from database.database import get_decisions, init_db
+from modules.rajya_sabha_verification import verify_mp_allocations
+from modules.reliability import assess_project
 show_home = st.session_state.get("show_home", False)
 ui.setup(show_sidebar=show_home)
 init_db()
 
+
+# --------------------------------------------------
+# WELCOME SCREEN
+# --------------------------------------------------
+
 if not show_home:
     _, center_col, _ = st.columns([1, 2.2, 1])
+
     with center_col:
         with st.container(border=True, key="welcome_card"):
             st.markdown(
@@ -25,7 +32,9 @@ if not show_home:
                 """,
                 unsafe_allow_html=True,
             )
+
             _, btn_col, _ = st.columns([1, 1.6, 1])
+
             with btn_col:
                 if st.button(
                     "Get Started",
@@ -35,8 +44,70 @@ if not show_home:
                 ):
                     st.session_state["show_home"] = True
                     st.rerun()
+
     st.stop()
 
+<<<<<<< HEAD
+=======
+
+# --------------------------------------------------
+# AUDIT METRICS
+# --------------------------------------------------
+
+def _collect_audit_metrics(decisions):
+    """Derive unique project review counts from saved decisions and session state."""
+
+    project_statuses = {}
+
+    for row in decisions or []:
+        if not isinstance(row, dict):
+            continue
+
+        pid = str(row.get("project_id") or "").strip()
+        status = str(row.get("overall_status") or "").strip()
+
+        if pid and pid not in project_statuses:
+            project_statuses[pid] = status
+
+    batch_df = st.session_state.get("batch_results")
+
+    if isinstance(batch_df, pd.DataFrame) and not batch_df.empty:
+        for _, row in batch_df.iterrows():
+            pid = str(row.get("Project ID") or "").strip()
+            status = str(row.get("_raw_status") or "").strip()
+
+            if pid and status:
+                project_statuses[pid] = status
+
+    report = st.session_state.get("report")
+
+    if isinstance(report, dict):
+        pid = str(report.get("project_id") or "").strip()
+        status = str(report.get("overall_status") or "").strip()
+
+        if pid and status:
+            project_statuses[pid] = status
+
+    statuses = list(project_statuses.values())
+
+    return {
+        "reviewed": len(project_statuses),
+        "supported": sum(1 for s in statuses if s == "Supported"),
+        "conflicting": sum(1 for s in statuses if s == "Conflicting"),
+        "insufficient": sum(
+            1 for s in statuses if s == "Insufficient Evidence"
+        ),
+    }
+
+
+metrics = _collect_audit_metrics(get_decisions())
+
+
+# --------------------------------------------------
+# DASHBOARD HEADER
+# --------------------------------------------------
+
+>>>>>>> 27f6a78 (Refine dashboard and batch verification workflow)
 with st.container(border=True, key="cover_card"):
     st.markdown(
         """
@@ -49,10 +120,17 @@ with st.container(border=True, key="cover_card"):
         """,
         unsafe_allow_html=True,
     )
+
     cta_col, batch_col, _ = st.columns([1.15, 1.05, 2.3])
+
     with cta_col:
-        if st.button("Start verification →", type="primary", use_container_width=True):
+        if st.button(
+            "Start verification →",
+            type="primary",
+            use_container_width=True,
+        ):
             st.switch_page("pages/0_Upload.py")
+
     with batch_col:
         if st.button(
             "Batch review",
@@ -63,97 +141,221 @@ with st.container(border=True, key="cover_card"):
             st.switch_page("pages/4_Batch.py")
 
 
-# Rajya Sabha MP allocation verification
+# --------------------------------------------------
+# RAJYA SABHA MP ALLOCATION VERIFICATION
+# --------------------------------------------------
+
 st.markdown("## Rajya Sabha MPLADS Overview")
 
-from modules.rajya_sabha_verification import verify_mp_allocations
-from modules.reliability import assess_project
+st.markdown(
+    "Upload the official Rajya Sabha MP allocation CSV to verify its records."
+)
 
-mp_file = Path(__file__).parent / "data" / "raw" / "rajya_sabha_allocated_limits.csv"
+uploaded_mp_file = st.file_uploader(
+    "Upload Rajya Sabha allocation CSV",
+    type=["csv"],
+    key="rajya_sabha_upload",
+)
 
-if mp_file.exists():
-    mp_df = pd.read_csv(mp_file)
 
-    # Separate MP records from the Grand Total row.
-    serial_numbers = pd.to_numeric(mp_df["Sr. No."], errors="coerce")
-    mp_records = mp_df[serial_numbers.notna()].copy()
+if uploaded_mp_file is None:
 
-    # Run allocation verification and reliability assessment.
-    verification_result = verify_mp_allocations(mp_df)
-    assessed_result = assess_project(verification_result)
-
-    # Display dataset metrics.
-    calculated_total = verification_result["calculated_total"]
-    total_crore = float(calculated_total) / 10000000
-
-    col1, col2, col3 = st.columns(3)
-
-    col1.metric("MP Records", verification_result["record_count"])
-    col2.metric("Total Allocated", f"₹{total_crore:,.2f} Cr")
-    col3.metric("Missing Amounts", verification_result["missing_amounts"])
-
-    # Overall reliability status.
-    st.markdown("### Allocation Data Reliability")
-
-    st.write(
-        f"**Overall Status: {assessed_result['overall_status']}**"
+    st.info(
+        "Upload a Rajya Sabha allocation CSV to begin verification. "
+        "The verification results will appear here after upload."
     )
-
-    status_cols = st.columns(4)
-    status_names = [
-        "Supported",
-        "Conflicting",
-        "Insufficient Evidence",
-        "Unreadable"
-    ]
-
-    for index, status in enumerate(status_names):
-        status_cols[index].metric(
-            status,
-            assessed_result["status_counts"][status]
-        )
-
-    # Display individual verification findings.
-    st.markdown("### Verification Findings")
-
-    findings_df = pd.DataFrame([
-        {
-            "Field": finding["field"],
-            "Check": finding["check_type"],
-            "Status": finding["reliability_status"],
-            "Explanation": finding["explanation"],
-            "Suggested Evidence": finding["suggested_evidence"]
-        }
-        for finding in assessed_result["findings"]
-    ])
-
-    st.dataframe(
-        findings_df,
-        use_container_width=True,
-        hide_index=True
-    )
-
-    # Display original MP records.
-    with st.expander("View Rajya Sabha MP allocation records"):
-        st.caption(f"{len(mp_records)} MP records loaded")
-
-        display_df = mp_records.rename(columns={
-            "Sr. No.": "Serial No.",
-            "Hon'ble Members of Parliaments": "MP Name",
-            "Allocated AMOUNT ( ₹ )": "Allocated Amount (₹)"
-        })
-
-        st.dataframe(
-            display_df,
-            use_container_width=True,
-            hide_index=True
-        )
 
 else:
-    st.warning("Rajya Sabha allocation CSV was not found.")
+
+    st.success(f"Uploaded: {uploaded_mp_file.name}")
+
+    try:
+        uploaded_mp_file.seek(0)
+
+        mp_df = pd.read_csv(
+            uploaded_mp_file,
+            encoding="utf-8-sig",
+        )
+
+        # Run verification only on the uploaded CSV.
+        verification_result = verify_mp_allocations(mp_df)
+        assessed_result = assess_project(verification_result)
+
+        # Separate MP records from the Grand Total row.
+        serial_numbers = pd.to_numeric(
+            mp_df["Sr. No."],
+            errors="coerce",
+        )
+
+        mp_records = mp_df[serial_numbers.notna()].copy()
+
+        # Calculate allocation total in crore.
+        calculated_total = verification_result["calculated_total"]
+        total_crore = float(calculated_total) / 10000000
+
+        # Main metrics.
+        col1, col2, col3 = st.columns(3)
+
+        col1.metric(
+            "MP Records",
+            verification_result["record_count"],
+        )
+
+        col2.metric(
+            "Total Allocated",
+            f"₹{total_crore:,.2f} Cr",
+        )
+
+        col3.metric(
+            "Missing Amounts",
+            verification_result["missing_amounts"],
+        )
+
+        # Reliability assessment.
+        st.markdown("### Allocation Data Reliability")
+
+        st.write(
+            f"**Overall Status: {assessed_result['overall_status']}**"
+        )
+
+        status_cols = st.columns(4)
+
+        status_names = [
+            "Supported",
+            "Conflicting",
+            "Insufficient Evidence",
+            "Unreadable",
+        ]
+
+        for index, status in enumerate(status_names):
+            status_cols[index].metric(
+                status,
+                assessed_result["status_counts"][status],
+            )
+
+        # Verification findings.
+        st.markdown("### Verification Findings")
+
+        findings_df = pd.DataFrame([
+            {
+                "Field": finding["field"],
+                "Check": finding["check_type"],
+                "Status": finding["reliability_status"],
+                "Explanation": finding["explanation"],
+                "Suggested Evidence": finding["suggested_evidence"],
+            }
+            for finding in assessed_result["findings"]
+        ])
+
+        st.dataframe(
+            findings_df,
+            use_container_width=True,
+            hide_index=True,
+        )
+
+        # Uploaded MP records.
+        with st.expander("View Rajya Sabha MP allocation records"):
+
+            st.caption(f"{len(mp_records)} MP records loaded")
+
+            display_df = mp_records.rename(columns={
+                "Sr. No.": "Serial No.",
+                "Hon'ble Members of Parliaments": "MP Name",
+                "Allocated AMOUNT ( ₹ )": "Allocated Amount (₹)",
+            })
+
+            st.dataframe(
+                display_df,
+                use_container_width=True,
+                hide_index=True,
+            )
+
+    except (
+        ValueError,
+        KeyError,
+        UnicodeDecodeError,
+        pd.errors.ParserError,
+    ) as e:
+
+        st.error(f"Unable to verify this CSV: {e}")
+
+        st.info(
+            "Please upload a CSV containing the required Rajya Sabha "
+            "columns and a published Grand Total row."
+        )
 
 
+<<<<<<< HEAD
 st.markdown('<div class="section-kicker">Review workflow</div>', unsafe_allow_html=True)
+=======
+# --------------------------------------------------
+# AUDIT OVERVIEW
+# --------------------------------------------------
+
+st.markdown(
+    '<div class="section-kicker">Audit overview</div>',
+    unsafe_allow_html=True,
+)
+
+st.markdown(
+    f"""
+    <div class="kpi-grid">
+        <div class="kpi-card kpi-card-reviewed">
+            <div class="kpi-top">
+                <span class="kpi-label">Projects Reviewed</span>
+                <span class="kpi-icon" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </span>
+            </div>
+            <div class="kpi-value">{metrics["reviewed"]}</div>
+            <div class="kpi-sub">Unique project dossiers evaluated</div>
+        </div>
+        <div class="kpi-card kpi-card-supported">
+            <div class="kpi-top">
+                <span class="kpi-label">Supported Projects</span>
+                <span class="kpi-icon" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </span>
+            </div>
+            <div class="kpi-value">{metrics["supported"]}</div>
+            <div class="kpi-sub">Consistent across available checks</div>
+        </div>
+        <div class="kpi-card kpi-card-conflicting">
+            <div class="kpi-top">
+                <span class="kpi-label">Conflicting Projects</span>
+                <span class="kpi-icon" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </span>
+            </div>
+            <div class="kpi-value">{metrics["conflicting"]}</div>
+            <div class="kpi-sub">Discrepancies flagged for review</div>
+        </div>
+        <div class="kpi-card kpi-card-insufficient">
+            <div class="kpi-top">
+                <span class="kpi-label">Insufficient Evidence</span>
+                <span class="kpi-icon" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </span>
+            </div>
+            <div class="kpi-value">{metrics["insufficient"]}</div>
+            <div class="kpi-sub">Missing or incomplete documentation</div>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+
+# --------------------------------------------------
+# REVIEW WORKFLOW
+# --------------------------------------------------
+
+st.markdown(
+    '<div class="section-kicker">Review workflow</div>',
+    unsafe_allow_html=True,
+)
+
+>>>>>>> 27f6a78 (Refine dashboard and batch verification workflow)
 st.markdown(
     """
     <div class="step-strip">
@@ -202,7 +404,16 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.markdown('<div class="section-kicker">Documents checked</div>', unsafe_allow_html=True)
+
+# --------------------------------------------------
+# DOCUMENTS CHECKED
+# --------------------------------------------------
+
+st.markdown(
+    '<div class="section-kicker">Documents checked</div>',
+    unsafe_allow_html=True,
+)
+
 st.markdown(
     """
     <div class="doc-grid">
@@ -247,6 +458,11 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+
+# --------------------------------------------------
+# PROJECT SCOPE
+# --------------------------------------------------
+
 st.markdown(
     """
     <div class="scope-box">
@@ -260,6 +476,11 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+
+# --------------------------------------------------
+# TESTING SUMMARY
+# --------------------------------------------------
 
 st.markdown(
     """

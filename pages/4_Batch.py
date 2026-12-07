@@ -135,8 +135,8 @@ ui.setup()
 
 ui.page_header(
     "Batch review",
-    "Verify every project in data/synthetic_eval/project_records.csv using "
-    "its PDF folder under data/synthetic_eval/documents/.",
+    "Evaluate the verification engine across 20 synthetic project dossiers "
+    "designed to test supported, conflicting, and insufficient-evidence cases.",
     "BATCH",
 )
 

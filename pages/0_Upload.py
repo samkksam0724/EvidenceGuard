@@ -115,8 +115,18 @@ df = None
 if csv_file:
     csv_file.seek(0)
     df = pd.read_csv(csv_file)
+
+    if "project_id" not in df.columns:
+        st.error(
+            "Invalid project CSV. Please upload the MPLADS project records CSV "
+            "containing a project_id column. Rajya Sabha allocation CSVs "
+            "must be uploaded on the home page."
+        )
+        st.stop()
+
     with st.expander("Project records preview", expanded=False):
         st.dataframe(df, use_container_width=True)
+
 
 if csv_file and pdf_files:
     st.success(
@@ -127,10 +137,13 @@ if csv_file and pdf_files:
     with st.container(border=True):
         st.markdown("**3. Verify**")
         pick_col, source_col = st.columns(2)
+
         with pick_col:
             selected = st.selectbox(
-                "Select project to verify", df["project_id"].tolist()
+                "Select project to verify",
+                df["project_id"].tolist()
             )
+
         with source_col:
             source = st.radio(
                 "Document values come from",
@@ -138,11 +151,14 @@ if csv_file and pdf_files:
             )
 
         extracted_documents = None
+
         if source.startswith("Uploaded"):
             extracted_documents = _get_extracted_documents(pdf_files)
             _render_document_checklist(extracted_documents)
 
-            mismatches = _find_project_id_mismatches(extracted_documents, selected)
+            mismatches = _find_project_id_mismatches(
+                extracted_documents, selected
+            )
             if mismatches:
                 details = ", ".join(
                     f"{name} ({pid})" for name, pid in mismatches
@@ -166,7 +182,9 @@ if csv_file and pdf_files:
                 else _get_extracted_documents(pdf_files)
             )
             st.session_state["unrecognised"] = [
-                d["source_file"] for d in documents if d["document_type"] is None
+                d["source_file"]
+                for d in documents
+                if d["document_type"] is None
             ]
         else:
             documents = SAMPLE_EXTRACTIONS.get(selected)
@@ -178,5 +196,6 @@ if csv_file and pdf_files:
             verification = verify_project(record, documents)
             st.session_state["report"] = assess_project(verification)
             st.switch_page("pages/1_Results.py")
+
 else:
     st.info("Upload the project CSV and at least one PDF to continue.")
