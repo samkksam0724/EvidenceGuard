@@ -1,9 +1,8 @@
-
 import pandas as pd
 import streamlit as st
 
 import ui
-from database.database import get_decisions, init_db
+from database.database import init_db
 from modules.rajya_sabha_verification import verify_mp_allocations
 from modules.reliability import assess_project
 show_home = st.session_state.get("show_home", False)
@@ -46,61 +45,6 @@ if not show_home:
                     st.rerun()
 
     st.stop()
-
-
-
-
-# --------------------------------------------------
-# AUDIT METRICS
-# --------------------------------------------------
-
-def _collect_audit_metrics(decisions):
-    """Derive unique project review counts from saved decisions and session state."""
-
-    project_statuses = {}
-
-    for row in decisions or []:
-        if not isinstance(row, dict):
-            continue
-
-        pid = str(row.get("project_id") or "").strip()
-        status = str(row.get("overall_status") or "").strip()
-
-        if pid and pid not in project_statuses:
-            project_statuses[pid] = status
-
-    batch_df = st.session_state.get("batch_results")
-
-    if isinstance(batch_df, pd.DataFrame) and not batch_df.empty:
-        for _, row in batch_df.iterrows():
-            pid = str(row.get("Project ID") or "").strip()
-            status = str(row.get("_raw_status") or "").strip()
-
-            if pid and status:
-                project_statuses[pid] = status
-
-    report = st.session_state.get("report")
-
-    if isinstance(report, dict):
-        pid = str(report.get("project_id") or "").strip()
-        status = str(report.get("overall_status") or "").strip()
-
-        if pid and status:
-            project_statuses[pid] = status
-
-    statuses = list(project_statuses.values())
-
-    return {
-        "reviewed": len(project_statuses),
-        "supported": sum(1 for s in statuses if s == "Supported"),
-        "conflicting": sum(1 for s in statuses if s == "Conflicting"),
-        "insufficient": sum(
-            1 for s in statuses if s == "Insufficient Evidence"
-        ),
-    }
-
-
-metrics = _collect_audit_metrics(get_decisions())
 
 
 # --------------------------------------------------
@@ -285,73 +229,9 @@ else:
         )
 
 
-
-
-
-# --------------------------------------------------
-# AUDIT OVERVIEW
-# --------------------------------------------------
-
-st.markdown(
-    '<div class="section-kicker">Audit overview</div>',
-    unsafe_allow_html=True,
-)
-
-st.markdown(
-    f"""
-    <div class="kpi-grid">
-        <div class="kpi-card kpi-card-reviewed">
-            <div class="kpi-top">
-                <span class="kpi-label">Projects Reviewed</span>
-                <span class="kpi-icon" aria-hidden="true">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                </span>
-            </div>
-            <div class="kpi-value">{metrics["reviewed"]}</div>
-            <div class="kpi-sub">Unique project dossiers evaluated</div>
-        </div>
-        <div class="kpi-card kpi-card-supported">
-            <div class="kpi-top">
-                <span class="kpi-label">Supported Projects</span>
-                <span class="kpi-icon" aria-hidden="true">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                </span>
-            </div>
-            <div class="kpi-value">{metrics["supported"]}</div>
-            <div class="kpi-sub">Consistent across available checks</div>
-        </div>
-        <div class="kpi-card kpi-card-conflicting">
-            <div class="kpi-top">
-                <span class="kpi-label">Conflicting Projects</span>
-                <span class="kpi-icon" aria-hidden="true">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                </span>
-            </div>
-            <div class="kpi-value">{metrics["conflicting"]}</div>
-            <div class="kpi-sub">Discrepancies flagged for review</div>
-        </div>
-        <div class="kpi-card kpi-card-insufficient">
-            <div class="kpi-top">
-                <span class="kpi-label">Insufficient Evidence</span>
-                <span class="kpi-icon" aria-hidden="true">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                </span>
-            </div>
-            <div class="kpi-value">{metrics["insufficient"]}</div>
-            <div class="kpi-sub">Missing or incomplete documentation</div>
-        </div>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-
-
 # --------------------------------------------------
 # REVIEW WORKFLOW
 # --------------------------------------------------
-
-
-
 
 st.markdown(
     """
